@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA — Web Player</title>
+  <link rel="icon" type="image/png" href="./aura_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Dynamic Album-Extracted Fluid Background (120fps GPU Composited) -->
+  <div class="fluid-backdrop" aria-hidden="true">
+    <div class="orb orb-1" id="orb1"></div>
+    <div class="orb orb-2" id="orb2"></div>
+    <div class="orb orb-3" id="orb3"></div>
+    <div class="backdrop-vignette"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar (Desktop / Laptop) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./aura_logo.png" alt="AURA" class="brand-logo" />
+        <span class="brand-name">AURA</span>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary">
+        <button class="nav-item active" data-view="home">
+          <span class="nav-icon">⌂</span>
+          <span>Home</span>
+        </button>
+        <button class="nav-item" data-view="search">
+          <span class="nav-icon">⌕</span>
+          <span>Search</span>
+        </button>
+        <button class="nav-item" data-view="library">
+          <span class="nav-icon">♫</span>
+          <span>Library</span>
+        </button>
+        <button class="nav-item" data-view="now-playing">
+          <span class="nav-icon">◉</span>
+          <span>Now Playing</span>
+        </button>
+        <button class="nav-item" data-view="eq">
+          <span class="nav-icon">≋</span>
+          <span>Studio EQ</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">QUICK ACCESS</div>
+        <button class="sidebar-link" data-playlist="liked">♥ Liked Songs <span id="likedCountBadge" class="pill-count">0</span></button>
+        <button class="sidebar-link" data-playlist="top50">↗ My top 50 <span id="top50CountBadge" class="pill-count">0</span></button>
+        <button class="sidebar-link" data-playlist="cached">⟳ Recent &amp; Cached</button>
+      </div>
+
+      <div class="shortcut-hint">
+        <span>Space: Play/Pause</span>
+        <span>←/→: Seek • /: Search</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="main-view" id="mainView">
+      <!-- HOME VIEW -->
+      <section class="view-panel active" id="view-home">
+        <header class="view-header">
+          <div>
+            <h1>Home</h1>
+            <p class="subtitle" id="homeSessionSubtitle">Dynamic fluid mix tuned to your listening</p>
+          </div>
+          <div class="header-actions">
+            <button class="glass-pill-btn" id="refreshHomeBtn">Refresh Mixes</button>
+          </div>
+        </header>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2 id="suggestedSongsTitle">Because you're listening</h2>
+            <span class="section-sub">Fresh tracks mixed with your replays</span>
+          </div>
+          <div class="h-carousel" id="suggestedSongsCarousel"></div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2>Artists Based on Your Listening</h2>
+            <span class="section-sub">Click any artist to explore top tracks</span>
+          </div>
+          <div class="h-carousel" id="suggestedArtistsCarousel"></div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2>Quick Picks</h2>
+            <button class="glass-pill-btn" id="playAllQuickBtn">Play all</button>
+          </div>
+          <div class="track-grid" id="quickPicksGrid"></div>
+        </div>
+      </section>
+
+      <!-- SEARCH VIEW -->
+      <section class="view-panel" id="view-search">
+        <header class="view-header">
+          <div>
+            <h1>Search</h1>
+            <p class="subtitle">Songs, artists, and albums playable instantly in your browser</p>
+          </div>
+        </header>
+
+        <form class="search-bar-wrap" id="searchForm">
+          <span class="search-glyph">⌕</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search songs, albums, artists... (Press /)"
+            autocomplete="off"
+          />
+          <button type="submit" class="glass-pill-btn">Search</button>
+        </form>
+
+        <div class="category-chips" id="searchMoodChips">
+          <button type="button" class="chip-btn" data-query="The Weeknd After Hours">After Hours</button>
+          <button type="button" class="chip-btn" data-query="Arijit Singh">Arijit Singh</button>
+          <button type="button" class="chip-btn" data-query="Bollywood Romance">Bollywood Romance</button>
+          <button type="button" class="chip-btn" data-query="Lofi Chill">Chill &amp; Lo-Fi</button>
+          <button type="button" class="chip-btn" data-query="Ed Sheeran">Ed Sheeran</button>
+          <button type="button" class="chip-btn" data-query="Electronic Synthwave">Electronic</button>
+        </div>
+
+        <div id="searchStatus" class="status-note"></div>
+        <div class="track-list" id="searchResultsList"></div>
+      </section>
+
+      <!-- LIBRARY VIEW -->
+      <section class="view-panel" id="view-library">
+        <header class="view-header">
+          <div>
+            <h1>Your Library</h1>
+            <p class="subtitle">Dedicated collections synced in your browser</p>
+          </div>
+        </header>
+
+        <div class="library-utility-grid">
+          <button class="utility-card" data-playlist="liked">
+            <div class="utility-icon">♥</div>
+            <div>
+              <div class="utility-title">Liked Songs</div>
+              <div class="utility-sub" id="libLikedSub">0 tracks</div>
+            </div>
+          </button>
+          <button class="utility-card" data-playlist="top50">
+            <div class="utility-icon">↗</div>
+            <div>
+              <div class="utility-title">My top 50</div>
+              <div class="utility-sub" id="libTop50Sub">Most played tracks</div>
+            </div>
+          </button>
+          <button class="utility-card" data-playlist="cached">
+            <div class="utility-icon">⟳</div>
+            <div>
+              <div class="utility-title">Recent &amp; Cached</div>
+              <div class="utility-sub" id="libCachedSub">Rolling 50-track history</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="playlist-window" id="playlistDetailWindow">
+          <div class="playlist-window-head">
+            <div>
+              <h2 id="playlistWindowTitle">Liked Songs</h2>
+              <p class="subtitle" id="playlistWindowMeta">0 tracks</p>
+            </div>
+            <button class="glass-pill-btn" id="playCollectionBtn">Play Collection</button>
+          </div>
+          <div class="track-list" id="playlistWindowTracks"></div>
+        </div>
+      </section>
+
+      <!-- FULL NOW PLAYING VIEW -->
+      <section class="view-panel" id="view-now-playing">
+        <div class="now-playing-stage">
+          <div class="np-artwork-wrap">
+            <img id="npArtwork" src="./aura_logo.png" alt="Album Cover" class="np-artwork" />
+          </div>
+
+          <div class="np-meta-row">
+            <div class="np-titles">
+              <h1 id="npTitle">Select a Track</h1>
+              <p id="npArtist">Search or pick a song to start playing</p>
+            </div>
+            <button class="icon-circle-btn" id="npLikeBtn" title="Save to Liked Songs">♡</button>
+          </div>
+
+          <!-- Animated Wavy Progress Bar -->
+          <div class="wave-progress-wrap">
+            <canvas id="waveSeekCanvas" width="760" height="44"></canvas>
+            <div class="time-row">
+              <span id="npTimeCurrent">0:00</span>
+              <span id="npTimeTotal">0:00</span>
+            </div>
+          </div>
+
+          <!-- Clean Transport Controls -->
+          <div class="np-controls">
+            <button class="transport-ghost" id="npShuffleBtn" title="Shuffle">⇄</button>
+            <button class="transport-box" id="npPrevBtn" title="Previous">⏮</button>
+            <button class="transport-play" id="npPlayBtn" title="Play / Pause">▶</button>
+            <button class="transport-box" id="npNextBtn" title="Next">⏭</button>
+            <button class="transport-ghost" id="npRepeatBtn" title="Repeat">↻</button>
+          </div>
+
+          <div class="np-queue-preview">
+            <div class="sidebar-label">UP NEXT IN QUEUE</div>
+            <div class="track-list compact" id="npQueueList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDIO EQ VIEW -->
+      <section class="view-panel" id="view-eq">
+        <header class="view-header">
+          <div>
+            <h1>Studio Graphic Equalizer</h1>
+            <p class="subtitle">Real-time 5-band Web Audio DSP shaping</p>
+          </div>
+          <button class="glass-pill-btn" id="resetEqBtn">Reset Flat</button>
+        </header>
+
+        <div class="eq-presets" id="eqPresetsRow">
+          <button class="chip-btn active" data-preset="Dolby Atmos">Dolby Atmos</button>
+          <button class="chip-btn" data-preset="Electronic">Electronic</button>
+          <button class="chip-btn" data-preset="Bass Heavy">Bass Heavy</button>
+          <button class="chip-btn" data-preset="Rock">Rock</button>
+          <button class="chip-btn" data-preset="Vocal">Vocal</button>
+          <button class="chip-btn" data-preset="Flat">Flat</button>
+        </div>
+
+        <div class="eq-console">
+          <div class="eq-bands-row" id="eqBandsRow"></div>
+          <p class="status-note" id="eqCorsNote">Adjust faders to shape live sound in real time.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Persistent Bottom Docked Player Bar -->
+  <footer class="bottom-player" id="bottomPlayer">
+    <div class="bp-left" id="bpOpenNowPlaying">
+      <img id="bpArt" src="./aura_logo.png" alt="Cover" class="bp-art" />
+      <div class="bp-meta">
+        <div id="bpTitle" class="bp-title">AURA Ready</div>
+        <div id="bpArtist" class="bp-artist">Pick any track to stream</div>
+      </div>
+    </div>
+
+    <div class="bp-center">
+      <div class="bp-buttons">
+        <button class="bp-btn" id="bpShuffleBtn" title="Shuffle">⇄</button>
+        <button class="bp-btn" id="bpPrevBtn" title="Previous">⏮</button>
+        <button class="bp-play" id="bpPlayBtn" title="Play / Pause">▶</button>
+        <button class="bp-btn" id="bpNextBtn" title="Next">⏭</button>
+        <button class="bp-btn" id="bpRepeatBtn" title="Repeat">↻</button>
+      </div>
+      <div class="bp-scrub-row">
+        <span id="bpTimeCur">0:00</span>
+        <input type="range" id="bpRange" min="0" max="1000" value="0" aria-label="Seek" />
+        <span id="bpTimeDur">0:00</span>
+      </div>
+    </div>
+
+    <div class="bp-right">
+      <button class="bp-btn" id="bpLikeBtn" title="Like">♡</button>
+      <span class="vol-icon">🔊</span>
+      <input type="range" id="bpVolume" min="0" max="1" step="0.01" value="0.85" aria-label="Volume" />
+    </div>
+  </footer>
+
+  <audio id="audioElement" preload="auto"></audio>
+  <script src="./app.js"></script>
+</body>
+</html>
